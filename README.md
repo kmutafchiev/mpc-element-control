@@ -100,7 +100,8 @@ find the output "MPC Element Control Lights" and turn on Sync. Tap has no light 
 ## Max for Live device
 
 Drag `live-device/MPC Element.amxd` onto a MIDI track. Keep
-`mpc-element-panel.js` and `mpc-element-link.js` next to it. The app must be running.
+`mpc-element-panel.js` and `mpc-element-link.js` next to it. The app must be running. The device needs a version of Live
+with Max 9; it was tested with Live 12.4.2 Suite.
 
 - **Preset** (1-16) and **Brightness** are Live parameters: automate them, or map them to MIDI or keys.
 - Edits go into the current preset at once and are saved with the Live set.

@@ -2,7 +2,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 
-// What Max's jsui object offers to a script. "writable": the script may set it.
+// What Max's v8ui object offers to a script. "writable": the script may set it.
 const max = {
   autowatch: "writable",
   inlets: "writable",
@@ -16,15 +16,20 @@ const max = {
 const rules = {
   ...js.configs.recommended.rules,
   "no-shadow": "error",
+  "no-var": "error",
+  "prefer-const": "error",
+  "prefer-arrow-callback": "error",
+  "prefer-template": "error",
+  "object-shorthand": "error",
+  eqeqeq: "error",
   "no-unused-vars": ["error", { args: "none" }], // Max and Node decide which arguments a function gets
 };
 
 export default [
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
-    // Runs in Max's older JavaScript, where newer syntax fails only once Live loads the device.
     files: ["live-device/mpc-element-panel.js"],
-    languageOptions: { ecmaVersion: 5, sourceType: "script", globals: max },
+    languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: max }, // Max 9's modern engine
     rules,
   },
   {
