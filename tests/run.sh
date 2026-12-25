@@ -7,7 +7,7 @@ clang -fobjc-arc -g -Wall -fsanitize=address,undefined -fno-sanitize-recover=und
 python3 device_test.py > "$T/device.txt" 2>&1 & D=$!
 # Node comes with Ableton Live Suite, inside Max.
 NODE=$(command -v node || ls "/Applications/"*"/Contents/App-Resources/Max/Max.app/Contents/Resources/C74/packages/Node for Max/source/bin/osx/node/node" 2>/dev/null | head -1)
-{ if [ -n "$NODE" ]; then "$NODE" link_test.js "${LINK:-../live-device/mpc-element-link.js}"; else echo "link: SKIPPED, Node was not found"; fi; } > "$T/link.txt" 2>&1 & L=$!
+{ if [ -n "$NODE" ]; then "$NODE" link_test.js "${LINK:-../live-device/mpc-element-link.js}"; else echo "link: SKIPPED, Node was not found"; [ -z "$REQUIRE_ALL" ]; fi; } > "$T/link.txt" 2>&1 & L=$!
 cat panel_shim.js "${PANEL:-../live-device/mpc-element-panel.js}" panel_test.js > "$T/panel.js"
 osascript -l JavaScript "$T/panel.js" > "$T/panel.txt" 2>&1; bad=0
 grep -v '^FACTORY' "$T/panel.txt"; grep -q '^panel: .* 0 failed$' "$T/panel.txt" || bad=1
