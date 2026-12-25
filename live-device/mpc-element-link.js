@@ -28,7 +28,7 @@ function encodeString(string) {
 function encodeMessage(address, numbers) {
   const values = Buffer.alloc(numbers.length * 4);
   numbers.forEach((number, index) => values.writeInt32BE(Math.trunc(number), index * 4));
-  return Buffer.concat([encodeString(address), encodeString("," + "i".repeat(numbers.length)), values]);
+  return Buffer.concat([encodeString(address), encodeString(`,${"i".repeat(numbers.length)}`), values]);
 }
 
 /** Returns [address, number...] for a message the app may send, and null for anything else. */
@@ -39,7 +39,7 @@ function decodeMessage(packet) {
   if (!Object.hasOwn(NUMBERS_IN_MESSAGE, address)) return null;
 
   const count = NUMBERS_IN_MESSAGE[address];
-  const header = Buffer.concat([encodeString(address), encodeString("," + "i".repeat(count))]);
+  const header = Buffer.concat([encodeString(address), encodeString(`,${"i".repeat(count)}`)]);
   if (packet.length !== header.length + count * 4 || !packet.subarray(0, header.length).equals(header)) return null;
   const numbers = Array.from({ length: count }, (_, index) => packet.readInt32BE(header.length + index * 4));
   return [address, ...numbers];

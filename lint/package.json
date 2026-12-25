@@ -1,0 +1,10 @@
+{
+  "name": "lint",
+  "description": "ESLint for the scripts of the Max for Live device. Used by `make lint`; the app and the device do not need it.",
+  "private": true,
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}

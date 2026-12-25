@@ -15,7 +15,9 @@ def param(name, short, type, **kw):
     return {"saved_attribute_attributes": {"valueof": dict(parameter_longname=name, parameter_shortname=short, parameter_type=type, parameter_modmode=0, **kw)}}
 
 obj("midiin", "midiin", 1, 1, 20, 20, outlettype=["int"]); obj("midiout", "midiout", 1, 0, 20, 60); wire("midiin", 0, "midiout")
-add("panel", "jsui", 1, 3, [20, 260, 486, 166], [116, 2, 486, 166], filename="mpc-element-panel.js", border=0, parameter_enable=0)
+PANEL = "mpc-element-panel.js"
+add("panel", "v8ui", 1, 3, [20, 260, 486, 166], [116, 2, 486, 166], filename=PANEL, border=0, parameter_enable=0,
+    textfile={"filename": PANEL, "flags": 0, "embed": 0, "autowatch": 0})
 obj("thisdev", "live.thisdevice", 1, 3, 200, 20, outlettype=["bang", "int", "int"])
 add("ready", "message", 2, 1, [200, 60, 50, 22], text="ready"); wire("thisdev", 0, "ready"); wire("ready", 0, "panel")
 obj("metro", "metro 1000 @active 1", 2, 1, 340, 20, outlettype=["bang"])

@@ -12,7 +12,7 @@ const until = async (done) => { for (let i = 0; i < 500 && !done(); i++) await w
 const bound = (s, port, address) => new Promise((r) => s.bind({ port, address, exclusive: true }, r));
 const osc = (address, ...n) => {
   const pad = (s) => Buffer.from(s + "\0".repeat(4 - (s.length % 4)), "latin1"), v = Buffer.alloc(n.length * 4);
-  n.forEach((x, i) => v.writeInt32BE(x, i * 4)); return Buffer.concat([pad(address), pad("," + "i".repeat(n.length)), v]);
+  n.forEach((x, i) => v.writeInt32BE(x, i * 4)); return Buffer.concat([pad(address), pad(`,${"i".repeat(n.length)}`), v]);
 };
 let checks = 0; const eq = (a, b, m) => { checks++; assert.deepStrictEqual(a, b, m); };
 (async () => {
@@ -40,4 +40,4 @@ let checks = 0; const eq = (a, b, m) => { checks++; assert.deepStrictEqual(a, b,
   for (const a of outside) await to(osc("/mpc/press", 1, 1), a.address);
   await wait(200); eq(heard.splice(0), [], "the network address is closed");
   console.log(`link: ${checks} checks, 0 failed${outside.length ? "" : " (no network, so its address was not tried)"}`); process.exit(0);
-})().catch((e) => { console.log("FAIL link: " + e.message); process.exit(1); });
+})().catch((e) => { console.log(`FAIL link: ${e.message}`); process.exit(1); });

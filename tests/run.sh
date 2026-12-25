@@ -14,5 +14,6 @@ grep -v '^FACTORY' "$T/panel.txt"; grep -q '^panel: .* 0 failed$' "$T/panel.txt"
 sed -n 's/^FACTORY //p' "$T/panel.txt" > "$T/factory.json"
 if wait $B; then cat "$T/build.txt"; "$T/app" "$T/factory.json" 2>&1 || bad=1; else cat "$T/build.txt"; bad=1; fi
 wait $L || bad=1; cat "$T/link.txt"
+./install_test.sh || bad=1
 wait $D || bad=1; sed 's/^/device: /' "$T/device.txt" | grep -E 'Ran|OK|FAIL|Error'
 [ $bad = 0 ] && echo "All tests passed." || echo "Some tests FAILED."; exit $bad

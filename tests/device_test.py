@@ -24,6 +24,12 @@ class Device(unittest.TestCase):
     def test_panel(self):
         self.assertTrue(os.path.exists(os.path.join(DEV, self.box["panel"]["filename"])))
         self.assertEqual(int(re.search(r"^outlets = (\d+)", self.js, re.M)[1]), self.box["panel"]["numoutlets"])
+    def test_engine(self):
+        self.assertEqual(self.box["panel"]["maxclass"], "v8ui", "the panel script needs Max 9's modern engine")
+        self.assertEqual(self.box["panel"]["textfile"]["filename"], self.box["panel"]["filename"])
+        # Max calls these by name, and finds only ordinary functions.
+        for name in re.search(r"/\* exported (.*?) \*/", self.js, re.S)[1].replace("\n", " ").split(","):
+            self.assertRegex(self.js, rf"(?m)^function {name.strip()}\(")
     def test_presets(self):
         n = int(re.search(r"PRESET_COUNT = (\d+)", self.js)[1])
         self.assertEqual(self.par["preset"]["parameter_enum"], [str(i + 1) for i in range(n)])
