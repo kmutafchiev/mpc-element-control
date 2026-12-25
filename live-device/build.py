@@ -20,8 +20,10 @@ obj("thisdev", "live.thisdevice", 1, 3, 200, 20, outlettype=["bang", "int", "int
 add("ready", "message", 2, 1, [200, 60, 50, 22], text="ready"); wire("thisdev", 0, "ready"); wire("ready", 0, "panel")
 obj("metro", "metro 1000 @active 1", 2, 1, 340, 20, outlettype=["bang"])
 add("tick", "message", 2, 1, [340, 60, 40, 22], text="tick"); wire("metro", 0, "tick"); wire("tick", 0, "panel")
-obj("rx", "udpreceive 9022", 1, 1, 480, 60); wire("rx", 0, "panel")
-obj("tx", "udpsend 127.0.0.1 9021", 1, 0, 20, 460); wire("panel", 0, "tx")
+LINK = "mpc-element-link.js"
+obj("link", f"node.script {LINK} @autostart 1", 1, 2, 20, 460, saved_object_attributes={"autostart": 1, "defer": 0, "watch": 0},
+    textfile={"filename": LINK, "flags": 0, "embed": 0, "autowatch": 0})
+wire("panel", 0, "link"); wire("link", 0, "panel")
 
 add("preset", "live.tab", 1, 3, [620, 20, 100, 72], [8, 20, 100, 72], outlettype=["", "", "float"], varname="Preset",
     num_lines_patching=4, num_lines_presentation=4, parameter_enable=1,

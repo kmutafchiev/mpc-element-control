@@ -34,8 +34,12 @@ class Device(unittest.TestCase):
         self.assertEqual(shown, {"preset", "bright"}, "only Preset and Brightness can be automated")
     def test_ports(self):
         app = open(os.path.join(DEV, "..", "app", "MPCPanelServer.m")).read()
-        self.assertEqual(self.box["tx"]["text"].split()[-1], re.search(r"kServerPort = (\d+)", app)[1])
-        self.assertEqual(self.box["rx"]["text"].split()[-1], re.search(r"kPanelPort = (\d+)", app)[1])
+        link = open(os.path.join(DEV, "mpc-element-link.js")).read()
+        self.assertEqual(re.search(r"APP_PORT\) \|\| (\d+)", link)[1], re.search(r"kServerPort = (\d+)", app)[1])
+        self.assertEqual(re.search(r"PANEL_PORT\) \|\| (\d+)", link)[1], re.search(r"kPanelPort = (\d+)", app)[1])
+    def test_link(self):
+        self.assertTrue(os.path.exists(os.path.join(DEV, self.box["link"]["textfile"]["filename"])))
+        for b in self.box.values(): self.assertNotRegex(b.get("text", ""), "udp", "Max's udpreceive listens to the whole network")
     def test_layout(self):
         for b in self.box.values():
             if b.get("presentation"):
