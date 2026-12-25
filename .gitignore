@@ -2,3 +2,4 @@
 # Built by make
 /mpc-element-control
 __pycache__/
+node_modules/

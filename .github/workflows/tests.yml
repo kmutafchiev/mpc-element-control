@@ -26,3 +26,15 @@ jobs:
         run: make WARNINGS=-Werror
       - name: Test
         run: REQUIRE_ALL=1 tests/run.sh
+
+  lint:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: App (Clang's static analyzer)
+        run: make lint-app
+      - name: Scripts of the Live device (ESLint)
+        run: make lint-js REQUIRE_ALL=1

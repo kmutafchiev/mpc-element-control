@@ -31,6 +31,7 @@ Stop it with Ctrl-C. Only one copy can run at a time.
 
     make            # builds mpc-element-control
     make test       # runs the tests
+    make lint       # looks for likely mistakes
     make install    # builds, installs and starts it at every login
 
 | In `app/`          | What it does |
@@ -137,7 +138,10 @@ To see what it has been doing:
 `tests/run.sh` tests the app, the device's panel, its link to the app and the device file in a few seconds. It uses stand-ins for the
 hardware, so the Element isn't needed and the running app isn't disturbed. It can't check how lights look, or Live itself.
 
-GitHub builds the app and runs the tests for every pull request and every change to `main`.
+`make lint` looks for likely mistakes without running anything: Clang's static analyzer checks the app, and ESLint the scripts
+of the Live device. ESLint needs npm, which comes with Node.js; without it, that part is skipped.
+
+GitHub builds the app and runs the tests and both linters for every pull request and every change to `main`.
 
 ## If the Element stays dark
 

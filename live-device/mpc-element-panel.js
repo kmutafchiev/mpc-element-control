@@ -4,6 +4,8 @@
 // Sections: controls, presets, talking to the app, messages from the patch, layout, drawing, editing, mouse.
 // Runs in Max's jsui object, so it is written in ES5. Functions that Max calls by name are marked "Called by Max".
 
+/* exported ready, linked, linkbusy, tick, preset, brightness, recall, anything, paint, onclick, ondrag, ondblclick */
+
 autowatch = 0;
 inlets = 1;
 outlets = 3;
@@ -64,14 +66,14 @@ var PRESET_COUNT = 16;       // keep in step with PRESETS in build.py
 var FIELDS = ["rest", "hit", "type", "number", "channel"];
 
 function factoryPreset() {
-  var preset = [], i;
+  var controls = [], i;
   for (i = 0; i < PAD_COUNT; i++) {
-    preset.push({ rest: 1, hit: BY_FORCE, type: SENDS_NOTE, number: PAD_NOTES[i], channel: PAD_CHANNEL });
+    controls.push({ rest: 1, hit: BY_FORCE, type: SENDS_NOTE, number: PAD_NOTES[i], channel: PAD_CHANNEL });
   }
   for (i = 0; i < BUTTONS.length; i++) {
-    preset.push({ rest: 0, hit: BY_FORCE, type: BUTTONS[i].type, number: BUTTONS[i].number, channel: 1 });
+    controls.push({ rest: 0, hit: BY_FORCE, type: BUTTONS[i].type, number: BUTTONS[i].number, channel: 1 });
   }
-  return preset;
+  return controls;
 }
 
 var presets = [];
@@ -92,10 +94,10 @@ function toHex(value) {
   return (byte < 16 ? "0" : "") + byte.toString(16);
 }
 
-function encodePreset(preset) {
+function encodePreset(controls) {
   var data = "c";
   for (var i = 0; i < CONTROL_COUNT; i++) {
-    for (var k = 0; k < FIELDS.length; k++) data += toHex(preset[i][FIELDS[k]]);
+    for (var k = 0; k < FIELDS.length; k++) data += toHex(controls[i][FIELDS[k]]);
   }
   return data;
 }
@@ -108,7 +110,7 @@ function isValid(settings) {
 // Returns null for anything that is not a complete, valid preset.
 function decodePreset(data) {
   if (typeof data != "string" || data.length != 1 + CONTROL_COUNT * DIGITS_PER_CONTROL || !/^c[0-9a-f]+$/.test(data)) return null;
-  var preset = [];
+  var controls = [];
   for (var i = 0; i < CONTROL_COUNT; i++) {
     var settings = {};
     for (var k = 0; k < FIELDS.length; k++) {
@@ -116,9 +118,9 @@ function decodePreset(data) {
     }
     if (settings.hit == 255) settings.hit = BY_FORCE;
     if (!isValid(settings)) return null;
-    preset.push(settings);
+    controls.push(settings);
   }
-  return preset;
+  return controls;
 }
 
 function storeCurrentPreset() {
@@ -158,9 +160,9 @@ function dimmed(color) {
 }
 
 function configurationValues() {
-  var values = [], preset = currentSettings();
+  var values = [], controls = currentSettings();
   for (var i = 0; i < CONTROL_COUNT; i++) {
-    var settings = preset[i];
+    var settings = controls[i];
     if (isPad(i)) values.push(dimmed(settings.rest), dimmed(settings.hit));
     else values.push(settings.rest ? 1 : 0);
     values.push(settings.type, settings.number, settings.channel);
@@ -404,9 +406,9 @@ function drawButton(control, settings) {
   drawCentered(button.label, area, button.light || held[control] ? WHITE : GREY, 9);
 }
 
-function drawControls(preset) {
+function drawControls(controls) {
   for (var i = 0; i < CONTROL_COUNT; i++) {
-    if (isPad(i)) drawPad(i, preset[i]); else drawButton(i, preset[i]);
+    if (isPad(i)) drawPad(i, controls[i]); else drawButton(i, controls[i]);
     if (held[i]) outlineArea(controlArea(i), WHITE, 1);
     if (selection.indexOf(i) >= 0) outlineArea(controlArea(i), ACCENT, 2);
   }
@@ -466,12 +468,12 @@ function drawStatus() {
 
 // Called by Max.
 function paint() {
-  var preset = currentSettings(), control = selection[0];
+  var controls = currentSettings(), control = selection[0];
   mgraphics.select_font_face("Arial");
   fillArea(AREAS.panel, BACKGROUND, 6);
-  drawControls(preset);
-  drawLightSection(control, preset[control]);
-  drawOutputSection(preset[control]);
+  drawControls(controls);
+  drawLightSection(control, controls[control]);
+  drawOutputSection(controls[control]);
   drawPresetSection();
   drawStatus();
 }
@@ -486,14 +488,14 @@ var copiedPreset = null;     // encoded
 var drag = null;             // { kind: "palette" | "number" | "channel", startY, startValue, moved }
 
 function selectionSharesChannel() {
-  var preset = currentSettings();
-  return selection.every(function (control) { return preset[control].channel == preset[selection[0]].channel; });
+  var controls = currentSettings();
+  return selection.every(function (control) { return controls[control].channel == controls[selection[0]].channel; });
 }
 
 // Calls change(settings, position in the selection, control) for each selected control.
 function changeSelection(change) {
-  var preset = currentSettings();
-  selection.forEach(function (control, position) { change(preset[control], position, control); });
+  var controls = currentSettings();
+  selection.forEach(function (control, position) { change(controls[control], position, control); });
 }
 
 function showChange() {
