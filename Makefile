@@ -1,7 +1,8 @@
 SOURCES := $(filter-out app/main.m,$(wildcard app/*.m))
 HEADERS := $(wildcard app/*.h)
 FRAMEWORKS := -framework Foundation -framework CoreMIDI -framework IOKit -framework IOUSBHost
-CFLAGS := -fobjc-arc -O2 -Wall -Wextra -Wno-unused-parameter $(WARNINGS)
+# The oldest macOS the app may run on. Clang warns about anything newer that is used without a check.
+CFLAGS := -mmacosx-version-min=13.0 -fobjc-arc -O2 -Wall -Wextra -Wno-unused-parameter $(WARNINGS)
 
 mpc-element-control: app/main.m $(SOURCES) $(HEADERS)
 	clang $(CFLAGS) $(FRAMEWORKS) app/main.m $(SOURCES) -o $@

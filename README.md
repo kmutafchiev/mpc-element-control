@@ -17,6 +17,17 @@ Akai's driver for the MPC Element does not support Macs with Apple silicon (ARM:
 This app takes the place of the driver. It is an ordinary program that talks to the Element over USB or MIDI, so it needs no
 kernel extension and no changes to the security settings of macOS.
 
+## Installing
+
+Download the zip from the [releases](https://github.com/kmutafchiev/mpc-element-control/releases), unpack it and follow its
+`README.txt`. You need neither Xcode nor Python: a short script installs the app and starts it at every login. It runs on Macs
+with Apple silicon; it is built for macOS 13 and later, but has only been tried on macOS 27.
+
+Apple has not checked the app, because that takes a paid developer account, so macOS would refuse to run the download. The
+installer says so and asks before it lifts that block, for this app only. To check that a zip was built from this repository:
+
+    gh attestation verify MPC-Element-Control-1.0.0.zip --repo kmutafchiev/mpc-element-control
+
 ## Usage
 
     ./mpc-element-control [--idle 0-63] [--hit velocity|0-63] [--buttons 0|1]
@@ -143,6 +154,14 @@ hardware, so the Element isn't needed and the running app isn't disturbed. It ca
 of the Live device. ESLint needs npm, which comes with Node.js; without it, that part is skipped.
 
 GitHub builds the app and runs the tests and both linters for every pull request and every change to `main`.
+
+## Making a release
+
+    git tag v1.0.0
+    git push origin v1.0.0
+
+GitHub then builds, tests and packs that version, and prepares a draft release. Look it over on the releases page and publish
+it there. `./package.sh 1.0.0` makes the same zip locally, after `make`.
 
 ## If the Element stays dark
 
