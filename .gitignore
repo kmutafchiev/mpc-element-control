@@ -1,0 +1,4 @@
+.DS_Store
+# Built by make
+/mpc-element-control
+__pycache__/
