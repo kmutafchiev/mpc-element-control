@@ -96,7 +96,8 @@ find the output "MPC Element Control Lights" and turn on Sync. Tap has no light 
 
 ## Max for Live device
 
-Drag `live-device/MPC Element.amxd` onto a MIDI track. Keep `mpc-element-panel.js` next to it. The app must be running.
+Drag `live-device/MPC Element.amxd` onto a MIDI track. Keep
+`mpc-element-panel.js` and `mpc-element-link.js` next to it. The app must be running.
 
 - **Preset** (1-16) and **Brightness** are Live parameters: automate them, or map them to MIDI or keys.
 - Edits go into the current preset at once and are saved with the Live set.
@@ -105,8 +106,16 @@ Drag `live-device/MPC Element.amxd` onto a MIDI track. Keep `mpc-element-panel.j
 - **Sends**: note, CC or nothing. Drag the number up or down; with several selected they get consecutive numbers.
 - Use one copy of the device at a time: all copies control the same hardware.
 
-Rebuild it with `python3 live-device/build.py`. The device and the app talk over UDP on this Mac only (ports 9021, 9022);
-the messages are described in `app/MPCPanelServer.h` and `app/MPCProtocol.h`.
+Rebuild it with `python3 live-device/build.py`.
+
+### How it talks to the app
+
+The device and the app exchange small messages over UDP, on ports 9021 (app) and 9022 (device). Both listen on this Mac's
+internal address only, so nothing on the network can reach them, and both ignore messages they do not know. Other programs
+on the same Mac can still send to them. The messages are described in `app/MPCPanelServer.h` and `app/MPCProtocol.h`.
+
+On the device's side this is done by `mpc-element-link.js` in Node for Max, which comes with Live Suite, because Max's own
+`udpreceive` accepts messages from the whole network. It runs beside Live as two small processes, about 115 MB together.
 
 ## Start at login
 
@@ -123,14 +132,14 @@ To see what it has been doing:
 
 ## Tests
 
-`tests/run.sh` tests the app, the device's panel and the device file in about a second. It uses stand-ins for the
+`tests/run.sh` tests the app, the device's panel, its link to the app and the device file in a few seconds. It uses stand-ins for the
 hardware, so the Element isn't needed and the running app isn't disturbed. It can't check how lights look, or Live itself.
 
 ## If the Element stays dark
 
 The device in Live says what the app sees. **Not responding** means the Element is connected but has not answered for
-about ten seconds: unplug it at the Mac for ten seconds. **App not running** means the app is not there, or that a second
-copy of the device is in use.
+about ten seconds: unplug it at the Mac for ten seconds. **App not running** means the app is not there.
+**Open elsewhere** means another copy of the device is already connected; only one can be.
 
 To see what the app noticed, and when, use the `log show` command under [Start at login](#start-at-login).
 

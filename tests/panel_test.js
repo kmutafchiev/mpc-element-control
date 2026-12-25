@@ -12,7 +12,7 @@ function texts() { TEXTS = []; paint(); return TEXTS; }
 var saved = function (i) { return decodePreset(storedData[i]); };
 
 preset(1); preset(0); brightness(100); eq(OUT.length, 0, "a set restoring its preset number must not overwrite saved presets");
-ready();
+ready(); ok(!OUT.some(function (o) { return o[0] == 0; }), "nothing is sent before the link is there"); linked();
 var FACTORY = OUT.filter(function (o) { return o[1] == "/mpc/cfg"; })[0][2];
 eq(FACTORY.length, 148, "configuration length"); eq(FACTORY.slice(0, 5), [1, -1, 1, 37, 10], "pad 1"); eq(FACTORY.slice(80, 84), [0, 1, 53, 1], "Tap");
 ok(OUT.some(function (o) { return o[0] == 2; }), "asks for the stored presets");
@@ -57,6 +57,7 @@ n = OUT.length; sendConfiguration(); eq(OUT.length, n, "an unchanged configurati
 msg("/mpc/hello"); eq(OUT.length, n + 1, "sent again when the app starts");
 msg("/mpc/status", 2); ok(texts().indexOf("Default mode") >= 0, "shows default mode"); msg("/mpc/status", 1); ok(texts().indexOf("Low power") >= 0, "shows low power"); msg("/mpc/status", 3); ok(texts().indexOf("Not responding") >= 0, "shows a frozen Element"); msg("/mpc/status", 0); ok(texts().indexOf("No Element") >= 0, "shows no Element");
 for (var i = 0; i < 4; i++) tick(); ok(texts().indexOf("App not running") >= 0, "notices the app is gone"); n = OUT.length; msg("/mpc/status", 2); ok(OUT.slice(n).some(function (o) { return o[1] == "/mpc/cfg"; }), "sends again when it returns");
+n = OUT.length; linkbusy(); preset(1); preset(0); tick(); eq(OUT.length, n, "a second copy of the device sends nothing"); ok(texts().indexOf("Open elsewhere") >= 0, "and says so"); linked(); ok(OUT.length > n && last(0)[1] == "/mpc/ping", "until the first one is gone"); msg("/mpc/status", 2);
 msg("/mpc/press", 5, 1); eq([selection, held[5]], [[5], true], "a press selects"); msg("/mpc/press", 5, 0); ok(!held[5], "release");
 click(AREAS.selectByPressing); msg("/mpc/press", 6, 1); eq(selection, [5], "unless turned off"); msg("/mpc/press", 99, 1); eq(selection, [5], "unknown control ignored");
 

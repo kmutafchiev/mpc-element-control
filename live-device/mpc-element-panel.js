@@ -1,4 +1,5 @@
-// Panel for the "MPC Element" Max for Live device. Talks to the MPC Element Control app through udpsend/udpreceive.
+// Panel for the "MPC Element" Max for Live device. Talks to the MPC Element Control app through
+// mpc-element-link.js.
 //
 // Sections: controls, presets, talking to the app, messages from the patch, layout, drawing, editing, mouse.
 // Runs in Max's jsui object, so it is written in ES5. Functions that Max calls by name are marked "Called by Max".
@@ -6,7 +7,7 @@
 autowatch = 0;
 inlets = 1;
 outlets = 3;
-var TO_APP = 0;              // to udpsend
+var TO_APP = 0;              // to mpc-element-link.js
 var TO_STORAGE = 1;          // "<preset index> <data>", kept in hidden parameters of the Live set
 var REQUEST_STORAGE = 2;     // a bang makes the hidden parameters send their data
 
@@ -130,8 +131,10 @@ function storeCurrentPreset() {
 // ---------------------------------------------------------------------------------------------------- Talking to the app
 
 var STATUS_UNKNOWN = -1;     // no word from the app
+var STATUS_BUSY = -2;        // another copy of the device is connected
 var STATUS_TEXTS = {};
 STATUS_TEXTS[STATUS_UNKNOWN] = { text: "App not running", color: [1, 0.35, 0.3] };
+STATUS_TEXTS[STATUS_BUSY] = { text: "Open elsewhere", color: [1, 0.7, 0.2] };
 STATUS_TEXTS[0] = { text: "No Element", color: [1, 0.7, 0.2] };
 STATUS_TEXTS[1] = { text: "Low power", color: [0.4, 0.9, 0.4] };
 STATUS_TEXTS[2] = { text: "Default mode", color: [0.4, 0.9, 0.4] };
@@ -139,6 +142,7 @@ STATUS_TEXTS[3] = { text: "Not responding", color: [1, 0.35, 0.3] };
 var SECONDS_WITHOUT_ANSWER = 2;
 
 var isReady = false;         // nothing may be sent while Live is still loading the device
+var isLinked = false;        // nor before mpc-element-link.js has connected
 var brightnessPercent = 100;
 var status = STATUS_UNKNOWN;
 var secondsSinceAnswer = 0;
@@ -165,19 +169,27 @@ function configurationValues() {
 }
 
 function sendConfiguration(evenIfUnchanged) {
-  if (!isReady) return;
+  if (!isReady || !isLinked) return;
   var values = configurationValues(), text = values.join(" ");
   if (text == lastConfiguration && !evenIfUnchanged) return;
   lastConfiguration = text;
   outlet(TO_APP, "/mpc/cfg", values);
 }
 
-function handleStatus(newStatus) {
-  secondsSinceAnswer = 0;
-  if (status == STATUS_UNKNOWN) sendConfiguration(true);
+function sendPing() {
+  if (isReady && isLinked) outlet(TO_APP, "/mpc/ping");
+}
+
+function setStatus(newStatus) {
   if (newStatus == status) return;
   status = newStatus;
   mgraphics.redraw();
+}
+
+function handleStatus(newStatus) {
+  secondsSinceAnswer = 0;
+  if (status == STATUS_UNKNOWN) sendConfiguration(true);
+  setStatus(newStatus);
 }
 
 function handlePress(control, isDown) {
@@ -194,18 +206,31 @@ function ready() {
   isReady = true;
   outlet(REQUEST_STORAGE, "bang");
   sendConfiguration(true);
-  outlet(TO_APP, "/mpc/ping");
+  sendPing();
   mgraphics.redraw();
+}
+
+// Called by Max when mpc-element-link.js has connected, also after it was restarted.
+function linked() {
+  isLinked = true;
+  setStatus(STATUS_UNKNOWN);
+  sendConfiguration(true);
+  sendPing();
+}
+
+// Called by Max when mpc-element-link.js cannot connect because another copy of the device has.
+function linkbusy() {
+  isLinked = false;
+  setStatus(STATUS_BUSY);
 }
 
 // Called by Max once a second.
 function tick() {
   secondsSinceAnswer++;
-  if (secondsSinceAnswer > SECONDS_WITHOUT_ANSWER && status != STATUS_UNKNOWN) {
-    status = STATUS_UNKNOWN;
-    mgraphics.redraw();
+  if (secondsSinceAnswer > SECONDS_WITHOUT_ANSWER && isLinked) {
+    setStatus(STATUS_UNKNOWN);
   }
-  if (isReady) outlet(TO_APP, "/mpc/ping");
+  sendPing();
 }
 
 // Called by Max when the Preset parameter changes, by hand or by automation.
