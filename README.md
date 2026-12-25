@@ -3,6 +3,20 @@
 MPC Element Control lights the Akai MPC Element's pads and buttons, remaps them, and switches between presets from
 Ableton Live, without Akai's driver.
 
+## Why this exists
+
+Akai's driver for the MPC Element does not support Macs with Apple silicon (ARM: M1 and later). The version examined here,
+3.3.11, contains only Intel code, which the MIDI service of macOS cannot load on these Macs. Without it:
+
+- In its default mode, the Element does not show up as a MIDI device at all.
+- In low power mode, it works as a plain MIDI controller, but its pads and buttons stay dark, because the computer has to
+  switch every light on and off.
+
+This app takes the place of the driver. It is an ordinary program that talks to the Element over USB or MIDI, so it needs no
+kernel extension and no changes to the security settings of macOS.
+
+## Usage
+
     ./mpc-element-control [--idle 0-63] [--hit velocity|0-63] [--buttons 0|1]
 
 - `--idle` pad colour at rest (default 1, dim green; 0 = dark)
