@@ -337,7 +337,7 @@ static void TestUSB(void) {
 static void TestProcessWatcher(void) {
     testName = "noticing that a process ends";
     CHECK([[MPCProcessWatcher alloc] initWithProcessName:@"no such process" queue:dispatch_get_main_queue() handler:^{}] == nil);
-    CHECK([[MPCProcessWatcher alloc] initWithProcessName:@"MIDIServer" queue:dispatch_get_main_queue() handler:^{}] != nil);
+    CHECK([[MPCProcessWatcher alloc] initWithProcessName:NSProcessInfo.processInfo.processName queue:dispatch_get_main_queue() handler:^{}] != nil);
     NSTask *task = [[NSTask alloc] init];
     task.executableURL = [NSURL fileURLWithPath:@"/bin/sleep"];
     task.arguments = @[@"30"];

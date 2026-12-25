@@ -1,5 +1,7 @@
 # MPC Element Control
 
+[![Tests](https://github.com/kmutafchiev/mpc-element-control/actions/workflows/tests.yml/badge.svg)](https://github.com/kmutafchiev/mpc-element-control/actions/workflows/tests.yml)
+
 MPC Element Control lights the Akai MPC Element's pads and buttons, remaps them, and switches between presets from
 Ableton Live, without Akai's driver.
 
@@ -134,6 +136,8 @@ To see what it has been doing:
 
 `tests/run.sh` tests the app, the device's panel, its link to the app and the device file in a few seconds. It uses stand-ins for the
 hardware, so the Element isn't needed and the running app isn't disturbed. It can't check how lights look, or Live itself.
+
+GitHub builds the app and runs the tests for every pull request and every change to `main`.
 
 ## If the Element stays dark
 
