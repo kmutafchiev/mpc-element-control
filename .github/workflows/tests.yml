@@ -26,15 +26,15 @@ jobs:
         run: make WARNINGS=-Werror
       - name: Test
         run: REQUIRE_ALL=1 tests/run.sh
+      - name: Analyze (Clang's static analyzer)
+        run: make lint-app
 
   lint:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest  # needs nothing from macOS, and Linux runners are easier to get
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: App (Clang's static analyzer)
-        run: make lint-app
       - name: Scripts of the Live device (ESLint)
         run: make lint-js REQUIRE_ALL=1
